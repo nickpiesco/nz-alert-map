@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://api.geonet.org.nz/cap/1.2/GPA1.0/feed/atom1.0/quake</id>
+  <title>CAP quakes</title>
+  <updated>2026-05-29T23:04:21Z</updated>
+  <rights>Copyright GNS Science and is licensed under a Creative Commons Attribution 3.0 New Zealand
+    License</rights>
+  <author>
+    <name>GNS Science (GeoNet)</name>
+    <email>info@geonet.org.nz</email>
+    <uri>https://geonet.org.nz</uri>
+  </author>
+  <link rel="self" href="https://api.geonet.org.nz/cap/1.2/GPA1.0/feed/atom1.0/quake" />
+  <entry>
+    <id>https://geonet.org/nz/quakes/2026p402583.1780095861557977</id>
+    <title>Quake CAP Message 2026p402583.1780095861557977</title>
+    <updated>2026-05-29T23:04:21Z</updated>
+    <summary>Quake CAP Message 2026p402583.1780095861557977</summary>
+    <link rel="alternate" type="text/html" href="https://geonet.org.nz/quakes/2026p402583" />
+    <link rel="alternate" type="application/cap+xml"
+      href="https://api.geonet.org.nz/cap/1.2/GPA1.0/quake/2026p402583.1780095861557977" />
+  </entry>
+  <entry>
+    <id>https://geonet.org/nz/quakes/2026p402583.1780095540571428</id>
+    <title>Quake CAP Message 2026p402583.1780095540571428</title>
+    <updated>2026-05-29T22:59:00Z</updated>
+    <summary>Quake CAP Message 2026p402583.1780095540571428</summary>
+    <link rel="alternate" type="text/html" href="https://geonet.org.nz/quakes/2026p402583" />
+    <link rel="alternate" type="application/cap+xml"
+      href="https://api.geonet.org.nz/cap/1.2/GPA1.0/quake/2026p402583.1780095540571428" />
+  </entry>
+</feed>
