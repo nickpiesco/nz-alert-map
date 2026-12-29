@@ -35,7 +35,7 @@ const SOON_AFTER = new Date('2026-05-30T12:00:00Z');
 afterEach(() => vi.restoreAllMocks());
 
 describe('fetchGeoNetAlerts', () => {
-  it('turns the real quake into a normalized alert with epicentre, magnitude and felt-area polygon', async () => {
+  it('turns the real quake into a normalized alert with epicentre, magnitude and CAP-circle polygon', async () => {
     const alerts = await fetchGeoNetAlerts(
       fakeFetch({
         [ATOM_URL]: fixture('geonetSample.xml'),
