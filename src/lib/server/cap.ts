@@ -1,4 +1,4 @@
-import { XMLParser } from 'fast-xml-parser';
+import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import type { Polygon } from 'geojson';
 
 export interface CapArea {
@@ -45,9 +45,16 @@ function polygonToGeoJson(text: string): Polygon {
   return { type: 'Polygon', coordinates: [ring] };
 }
 
+/** Throws on malformed XML or a CAP document missing its required parts. */
 export function parseCap(xml: string): ParsedCap {
+  const valid = XMLValidator.validate(xml);
+  if (valid !== true) throw new Error(`Malformed CAP XML: ${valid.err.msg}`);
+
   const alert = parser.parse(xml).alert;
-  const info = alert.info;
+  const info = alert?.info;
+  if (!alert?.identifier || !info || typeof info !== 'object') {
+    throw new Error('Not a CAP alert: missing identifier or info');
+  }
 
   const parameters: Record<string, string> = {};
   for (const p of info.parameter ?? []) {
