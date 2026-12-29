@@ -27,5 +27,10 @@ export interface Alert {
   areas: AlertArea[];
   /** Regional councils intersected, computed server-side (ticket: regions). */
   regions: string[];
-  quake?: { magnitude: number; depthKm: number };
+  quake?: {
+    magnitude: number;
+    depthKm: number;
+    /** Where the quake happened; the map marker is drawn here. `areas` holds the felt-area polygon. */
+    epicentre: { lat: number; lng: number };
+  };
 }

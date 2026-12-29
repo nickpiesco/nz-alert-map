@@ -59,4 +59,28 @@ describe('parseCap', () => {
     expect(cap.areas.map((a) => a.description)).toEqual(['A', 'B']);
     expect(cap.areas[1].geometry.coordinates[0][0]).toEqual([172, -42]);
   });
+
+  it('converts a GeoNet <circle> into a closed polygon whose vertices lie on the circle', () => {
+    const cap = parseCap(fixture('geonetCapSample.xml'));
+
+    // <circle>-41.67,174.25 30.4</circle>: centre lat,lng and radius in km.
+    expect(cap.areas).toHaveLength(1);
+    expect(cap.areas[0].description).toBe('15 km east of Seddon, 30 km south-east of Blenheim');
+
+    const ring = cap.areas[0].geometry.coordinates[0];
+    expect(ring.length).toBeGreaterThanOrEqual(33);
+    expect(ring[ring.length - 1]).toEqual(ring[0]);
+    for (const [lng, lat] of ring) {
+      expect(haversineKm(-41.67, 174.25, lat, lng)).toBeCloseTo(30.4, 0);
+    }
+  });
 });
+
+/** Great-circle distance, used as an independent check of the polygon's radius. */
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number) {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const a =
+    Math.sin(rad(lat2 - lat1) / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+  return 2 * 6371.0088 * Math.asin(Math.sqrt(a));
+}

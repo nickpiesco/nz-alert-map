@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC: derived from geonetCapSample.xml (real, 2026-05-30); the live CAP feed was empty on 2026-12-30. Replace with real captures. -->
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+    <identifier>2.49.0.0.554.1.2026p402583.1780095540571428</identifier>
+    <sender>https://geonet.org.nz</sender>
+    <sent>2026-05-30T10:59:00+12:00</sent>
+    <status>Actual</status>
+    <msgType>Update</msgType>
+    <scope>Public</scope>
+    <references>https://geonet.org.nz,2026p402583.1780095540571428,2026-05-30T10:59:00+12:00 </references>
+    <info>
+        <language>en-NZ</language>
+        <category>Geo</category>
+        <event>Earthquake</event>
+        <responseType>Monitor</responseType>
+        <urgency>Past</urgency>
+        <severity>Minor</severity>
+        <certainty>Observed</certainty>
+        <onset>2026-05-30T10:56:31+12:00</onset>
+        <expires>2026-06-01T11:04:21+12:00</expires>
+        <senderName>GNS Science (GeoNet)</senderName>
+        <headline>Quake 15 km east of Seddon , intensity strong, approx. M4.7, depth 12 km Sat May
+            30 2026 10:56 AM (NZST).</headline>
+        <description>A magnitude 4.7 earthquake occurred 15 km east of Seddon, New Zealand at Sat
+            May 30 2026 10:56 AM (NZST). The quake was 11.9 kilometres deep and the intensity was
+            strong close to the quake. The quake may have been felt in Seddon, Blenheim and
+            surrounding localities.</description>
+        <instruction>During an earthquake, if you are inside a building, move no more than a few
+            steps, then Drop, Cover and Hold. Stay indoors until the shaking stops and you are sure
+            it is safe to exit. If you are outdoors when the shaking starts, move no more than a few
+            steps away from buildings, trees, streetlights and power lines, then Drop, Cover and
+            Hold. After an earthquake, listen to your local radio stations as emergency management
+            officials will be broadcasting the most appropriate advice for your community and
+            situation. Expect to feel aftershocks. If you are in a damaged building, try to get
+            outside and find a safe, open place. Use the stairs, not the elevators.</instruction>
+        <web>https://geonet.org.nz/quakes/2026p402583</web>
+        <contact>info@geonet.org.nz</contact>
+        <parameter>
+            <valueName>PublicID</valueName>
+            <value>2026p402583</value>
+        </parameter>
+        <parameter>
+            <valueName>Time</valueName>
+            <value>2026-05-30T10:56:31+12:00</value>
+        </parameter>
+        <parameter>
+            <valueName>LatitudeLongitude</valueName>
+            <value>-41.67,174.25</value>
+        </parameter>
+        <parameter>
+            <valueName>Depth</valueName>
+            <value>12</value>
+        </parameter>
+        <parameter>
+            <valueName>Magnitude</valueName>
+            <value>4.5</value>
+        </parameter>
+        <parameter>
+            <valueName>Locality</valueName>
+            <value>15 km east of Seddon, 30 km south-east of Blenheim</value>
+        </parameter>
+        <parameter>
+            <valueName>Quality</valueName>
+            <value>best</value>
+        </parameter>
+        <parameter>
+            <valueName>Intensity</valueName>
+            <value>strong</value>
+        </parameter>
+        <parameter>
+            <valueName>MMI</valueName>
+            <value>6.0</value>
+        </parameter>
+        <area>
+            <areaDesc>15 km east of Seddon, 30 km south-east of Blenheim</areaDesc>
+            <circle>-41.67,174.25 30.4</circle>
+        </area>
+    </info>
+</alert>

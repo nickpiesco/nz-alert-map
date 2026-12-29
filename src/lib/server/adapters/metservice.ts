@@ -1,6 +1,7 @@
 import { XMLParser } from 'fast-xml-parser';
 import type { Alert, Severity } from '$lib/types';
 import { parseCap, type ParsedCap } from '$lib/server/cap';
+import { fetchText } from '$lib/server/http';
 
 export const METSERVICE_ATOM_URL = 'https://alerts.metservice.com/cap/atom';
 
@@ -56,12 +57,6 @@ function toAlert(cap: ParsedCap): Alert {
     areas: cap.areas,
     regions: []
   };
-}
-
-async function fetchText(fetchFn: typeof fetch, url: string): Promise<string> {
-  const res = await fetchFn(url);
-  if (!res.ok) throw new Error(`GET ${url} failed with HTTP ${res.status}`);
-  return res.text();
 }
 
 /**
