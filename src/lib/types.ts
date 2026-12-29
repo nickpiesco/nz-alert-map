@@ -30,7 +30,7 @@ export interface Alert {
   quake?: {
     magnitude: number;
     depthKm: number;
-    /** Where the quake happened; the map marker is drawn here. `areas` holds the felt-area polygon. */
+    /** Where the quake happened; the map marker is drawn here. `areas` holds GeoNet's CAP circle (centre = epicentre; radius meaning undocumented) as a polygon. */
     epicentre: { lat: number; lng: number };
   };
 }

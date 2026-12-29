@@ -25,7 +25,7 @@
       )
   });
 
-  // Quakes are drawn at the epicentre; their felt-area polygon is only for region tagging.
+  // Quakes are drawn at the epicentre; their CAP circle polygon is only for region tagging.
   const quakes = $derived<FeatureCollection>({
     type: 'FeatureCollection',
     features: alerts.flatMap((alert) =>
