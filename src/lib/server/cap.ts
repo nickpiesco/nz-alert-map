@@ -46,6 +46,34 @@ function polygonToGeoJson(text: string): Polygon {
 }
 
 /** Throws on malformed XML or a CAP document missing its required parts. */
+const EARTH_RADIUS_KM = 6371.0088;
+const CIRCLE_POINTS = 64;
+
+/** CAP circle text is "lat,lng radiusKm"; approximate it as a closed geodesic polygon. */
+function circleToGeoJson(text: string): Polygon {
+  const [centre, radius] = text.trim().split(/\s+/);
+  const [lat, lng] = centre.split(',').map(Number);
+  const angular = Number(radius) / EARTH_RADIUS_KM;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const deg = (r: number) => (r * 180) / Math.PI;
+
+  const ring = Array.from({ length: CIRCLE_POINTS }, (_, i) => {
+    const bearing = (2 * Math.PI * i) / CIRCLE_POINTS;
+    const lat2 = Math.asin(
+      Math.sin(rad(lat)) * Math.cos(angular) +
+        Math.cos(rad(lat)) * Math.sin(angular) * Math.cos(bearing)
+    );
+    const lng2 =
+      rad(lng) +
+      Math.atan2(
+        Math.sin(bearing) * Math.sin(angular) * Math.cos(rad(lat)),
+        Math.cos(angular) - Math.sin(rad(lat)) * Math.sin(lat2)
+      );
+    return [deg(lng2), deg(lat2)];
+  });
+  return { type: 'Polygon', coordinates: [[...ring, ring[0]]] };
+}
+
 export function parseCap(xml: string): ParsedCap {
   const valid = XMLValidator.validate(xml);
   if (valid !== true) throw new Error(`Malformed CAP XML: ${valid.err.msg}`);
@@ -61,10 +89,12 @@ export function parseCap(xml: string): ParsedCap {
     parameters[p.valueName] = clean(p.value) ?? '';
   }
 
-  const areas: CapArea[] = (info.area ?? []).map((a: { areaDesc: string; polygon: string }) => ({
-    description: clean(a.areaDesc) ?? '',
-    geometry: polygonToGeoJson(a.polygon)
-  }));
+  const areas: CapArea[] = (info.area ?? []).map(
+    (a: { areaDesc: string; polygon?: string; circle?: string }) => ({
+      description: clean(a.areaDesc) ?? '',
+      geometry: a.circle ? circleToGeoJson(a.circle) : polygonToGeoJson(a.polygon ?? '')
+    })
+  );
 
   return {
     identifier: clean(alert.identifier) ?? '',
