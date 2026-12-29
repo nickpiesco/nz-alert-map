@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
     "lint": "prettier --check . && eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "devDependencies": {
     "@eslint/compat": "^2.0.4",
@@ -30,7 +32,8 @@
     "svelte-check": "^4.7.3",
     "svelte-maplibre-gl": "^2.2.0",
     "typescript-eslint": "^8.65.0",
-    "vite": "^8.0.7"
+    "vite": "^8.0.7",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "fast-xml-parser": "^5.8.0"
