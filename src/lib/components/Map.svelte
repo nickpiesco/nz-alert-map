@@ -1,6 +1,6 @@
 <script lang="ts">
   import 'svelte-maplibre-gl/vite'; // Required only for GL JS v6+
-  import { FillLayer, GeoJSONSource, LineLayer, MapLibre } from 'svelte-maplibre-gl';
+  import { CircleLayer, FillLayer, GeoJSONSource, LineLayer, MapLibre } from 'svelte-maplibre-gl';
   import type { FeatureCollection } from 'geojson';
   import type { Alert } from '$lib/types';
   import { SEVERITY_COLOR } from '$lib/severity';
@@ -14,14 +14,55 @@
   // One feature per alert area, carrying the alert's id, title and severity.
   const data = $derived<FeatureCollection>({
     type: 'FeatureCollection',
+    features: alerts
+      .filter((alert) => alert.hazard === 'weather')
+      .flatMap((alert) =>
+        alert.areas.map((area) => ({
+          type: 'Feature' as const,
+          properties: { id: alert.id, title: alert.title, severity: alert.severity },
+          geometry: area.geometry
+        }))
+      )
+  });
+
+  // Quakes are drawn at the epicentre; their felt-area polygon is only for region tagging.
+  const quakes = $derived<FeatureCollection>({
+    type: 'FeatureCollection',
     features: alerts.flatMap((alert) =>
-      alert.areas.map((area) => ({
-        type: 'Feature' as const,
-        properties: { id: alert.id, title: alert.title, severity: alert.severity },
-        geometry: area.geometry
-      }))
+      alert.quake
+        ? [
+            {
+              type: 'Feature' as const,
+              properties: {
+                id: alert.id,
+                title: alert.title,
+                severity: alert.severity,
+                magnitude: alert.quake.magnitude
+              },
+              geometry: {
+                type: 'Point' as const,
+                coordinates: [alert.quake.epicentre.lng, alert.quake.epicentre.lat]
+              }
+            }
+          ]
+        : []
     )
   });
+
+  // Marker radius in px by magnitude.
+  const radiusByMagnitude = [
+    'interpolate',
+    ['linear'],
+    ['get', 'magnitude'],
+    3,
+    4,
+    5,
+    10,
+    7,
+    24,
+    8,
+    36
+  ] as unknown as number;
 
   const colorBySeverity = [
     'match',
@@ -40,5 +81,16 @@
   <GeoJSONSource {data}>
     <FillLayer paint={{ 'fill-color': colorBySeverity, 'fill-opacity': 0.35 }} />
     <LineLayer paint={{ 'line-color': colorBySeverity, 'line-width': 2 }} />
+  </GeoJSONSource>
+  <GeoJSONSource data={quakes}>
+    <CircleLayer
+      paint={{
+        'circle-radius': radiusByMagnitude,
+        'circle-color': colorBySeverity,
+        'circle-opacity': 0.6,
+        'circle-stroke-color': '#ffffff',
+        'circle-stroke-width': 1
+      }}
+    />
   </GeoJSONSource>
 </MapLibre>
