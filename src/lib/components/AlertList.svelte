@@ -8,6 +8,16 @@
     selectedId,
     onselect
   }: { alerts: Alert[]; selectedId?: string; onselect: (id: string) => void } = $props();
+
+  function meta(alert: Alert): string {
+    return [
+      severityLabel(alert),
+      alert.quake && `M${alert.quake.magnitude}`,
+      alert.expires ? `until ${formatNzTime(alert.expires)}` : formatNzTime(alert.updated)
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
 </script>
 
 {#if alerts.length === 0}
@@ -22,11 +32,7 @@
           style:--color={SEVERITY_COLOR[alert.severity]}
         >
           <span class="title">{alert.title}</span>
-          <span class="meta">
-            {severityLabel(alert)}
-            {#if alert.quake}· M{alert.quake.magnitude}{/if}
-            · {alert.expires ? `until ${formatNzTime(alert.expires)}` : formatNzTime(alert.updated)}
-          </span>
+          <span class="meta">{meta(alert)}</span>
         </button>
       </li>
     {/each}
