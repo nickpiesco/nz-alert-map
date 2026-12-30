@@ -6,9 +6,19 @@
   let { alert, onback }: { alert: Alert; onback: () => void } = $props();
 </script>
 
+{#snippet location()}
+  {#if alert.areas[0]?.description}
+    <p class="area">{alert.areas.map((a) => a.description).join(' · ')}</p>
+  {/if}
+{/snippet}
+
 <article style:--color={SEVERITY_COLOR[alert.severity]}>
   <button class="back" onclick={onback}>← All alerts</button>
   <h2>{alert.title}</h2>
+
+  {#if !alert.quake}
+    {@render location()}
+  {/if}
   {#if severityLabel(alert)}
     <p class="badge">{severityLabel(alert)}</p>
   {/if}
@@ -37,8 +47,8 @@
     <dd>{formatNzTime(alert.updated)}</dd>
   </dl>
 
-  {#if alert.areas[0]?.description}
-    <p class="area">{alert.areas.map((a) => a.description).join(' · ')}</p>
+  {#if alert.quake}
+    {@render location()}
   {/if}
 
   {#if alert.sourceUrl}
@@ -87,6 +97,7 @@
     margin: 0;
   }
   .area {
+    margin: 0 0 0.75rem;
     color: #aaa;
     font-size: 0.85rem;
   }
