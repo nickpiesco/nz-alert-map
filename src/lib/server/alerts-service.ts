@@ -1,17 +1,7 @@
 import { fetchGeoNetAlerts } from '$lib/server/adapters/geonet';
 import { fetchMetServiceAlerts } from '$lib/server/adapters/metservice';
 import { createSourceCache, type SourceResult } from '$lib/server/cache';
-import type { Alert } from '$lib/types';
-
-export type SourceStatus =
-  | { status: 'fresh'; asOf: string }
-  | { status: 'stale'; asOf: string; error: string }
-  | { status: 'unavailable'; error: string };
-
-export type AlertsResponse = {
-  alerts: Alert[];
-  sources: { metservice: SourceStatus; geonet: SourceStatus };
-};
+import type { Alert, AlertsResponse, SourceStatus } from '$lib/types';
 
 const TTL_MS = 90_000;
 

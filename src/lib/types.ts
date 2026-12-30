@@ -34,3 +34,13 @@ export interface Alert {
     epicentre: { lat: number; lng: number };
   };
 }
+
+export type SourceStatus =
+  | { status: 'fresh'; asOf: string }
+  | { status: 'stale'; asOf: string; error: string }
+  | { status: 'unavailable'; error: string };
+
+export type AlertsResponse = {
+  alerts: Alert[];
+  sources: { metservice: SourceStatus; geonet: SourceStatus };
+};

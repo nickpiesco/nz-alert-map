@@ -4,18 +4,30 @@
   import AlertList from '$lib/components/AlertList.svelte';
   import Map from '$lib/components/Map.svelte';
   import { sortAlerts } from '$lib/alerts';
-  import type { Alert } from '$lib/types';
+  import { startPolling } from '$lib/polling';
+  import { sourceBanners } from '$lib/sources';
+  import type { Alert, AlertsResponse } from '$lib/types';
+
+  const POLL_MS = 60_000;
 
   let alerts = $state<Alert[]>([]);
+  let sources = $state<AlertsResponse['sources']>();
   let selectedId = $state<string | undefined>();
 
   const sorted = $derived(sortAlerts(alerts));
   const selected = $derived(alerts.find((a) => a.id === selectedId));
 
-  onMount(async () => {
+  const banners = $derived(sources ? sourceBanners(sources) : []);
+
+  async function refresh() {
+    // A 502 still carries a valid body saying which sources are unavailable.
     const res = await fetch('/api/alerts');
-    if (res.ok) alerts = (await res.json()).alerts;
-  });
+    const body: AlertsResponse = await res.json();
+    alerts = body.alerts;
+    sources = body.sources;
+  }
+
+  onMount(() => startPolling(refresh, POLL_MS));
 </script>
 
 <main>
@@ -29,6 +41,9 @@
     />
   </div>
   <aside>
+    {#each banners as banner (banner.source)}
+      <p class="banner {banner.kind}" role="status">{banner.text}</p>
+    {/each}
     {#if selected}
       <AlertDetail alert={selected} onback={() => (selectedId = undefined)} />
     {:else}
@@ -51,6 +66,18 @@
   .map {
     flex: 1;
     min-width: 0;
+  }
+  .banner {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    background: #3a3000;
+    color: #ffeb18;
+    border-bottom: 1px solid #333;
+  }
+  .banner.unavailable {
+    background: #3a1010;
+    color: #ff9c9c;
   }
   aside {
     width: 340px;
