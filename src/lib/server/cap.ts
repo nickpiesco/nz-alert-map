@@ -33,6 +33,9 @@ const parser = new XMLParser({
 const clean = (value: unknown): string | undefined =>
   typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() || undefined : undefined;
 
+/** MetService writes some area names as "Gisborne,Hawkes Bay"; add the missing space. */
+const tidyAreaName = (name: string) => name.replace(/,(?=\S)/g, ', ');
+
 /** CAP polygon text is whitespace-separated "lat,lng" pairs; GeoJSON wants [lng, lat]. */
 function polygonToGeoJson(text: string): Polygon {
   const ring = text
@@ -91,7 +94,7 @@ export function parseCap(xml: string): ParsedCap {
 
   const areas: CapArea[] = (info.area ?? []).map(
     (a: { areaDesc: string; polygon?: string; circle?: string }) => ({
-      description: clean(a.areaDesc) ?? '',
+      description: tidyAreaName(clean(a.areaDesc) ?? ''),
       geometry: a.circle ? circleToGeoJson(a.circle) : polygonToGeoJson(a.polygon ?? '')
     })
   );

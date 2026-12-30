@@ -48,6 +48,12 @@ describe('parseCap', () => {
     expect(cap.parameters.ColourCode).toBeUndefined();
   });
 
+  it('adds the missing space after commas in area names (live feed says "Gisborne,Hawkes Bay")', () => {
+    const cap = parseCap(fixture('metserviceLiveCapThunderstormWatch20261230.xml'));
+
+    expect(cap.areas[0].description).toBe('Gisborne, Hawkes Bay');
+  });
+
   it('keeps every area of a multi-area alert', () => {
     const xml = `<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>x</identifier><sent>2026-01-01T00:00:00+13:00</sent><info><event>rain</event><severity>Minor</severity><headline>h</headline><description>d</description>
       <area><areaDesc>A</areaDesc><polygon>-40,175 -41,175 -41,176 -40,175</polygon></area>
