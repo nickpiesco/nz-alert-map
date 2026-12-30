@@ -8,8 +8,26 @@
   let {
     center,
     zoom,
-    alerts = []
-  }: { center: { lat: number; lng: number }; zoom: number; alerts?: Alert[] } = $props();
+    alerts = [],
+    selectedId,
+    onselect
+  }: {
+    center: { lat: number; lng: number };
+    zoom: number;
+    alerts?: Alert[];
+    selectedId?: string;
+    onselect?: (id: string) => void;
+  } = $props();
+
+  type ClickEvent = { features?: { properties: Record<string, unknown> }[] };
+  const select = (e: ClickEvent) => {
+    const id = e.features?.[0]?.properties.id;
+    if (typeof id === 'string') onselect?.(id);
+  };
+  const isSelected = $derived(['==', ['get', 'id'], selectedId ?? ''] as unknown as boolean);
+  const pointer = (e: { target: { getCanvas(): HTMLCanvasElement } }, cursor: string) => {
+    e.target.getCanvas().style.cursor = cursor;
+  };
 
   // One feature per alert area, carrying the alert's id, title and severity.
   const data = $derived<FeatureCollection>({
@@ -74,13 +92,19 @@
 
 <MapLibre
   {center}
-  inlineStyle="height: 100vh"
+  inlineStyle="height: 100%"
   style="https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
   {zoom}
 >
   <GeoJSONSource {data}>
-    <FillLayer paint={{ 'fill-color': colorBySeverity, 'fill-opacity': 0.35 }} />
+    <FillLayer
+      paint={{ 'fill-color': colorBySeverity, 'fill-opacity': 0.35 }}
+      onclick={select}
+      onmouseenter={(e) => pointer(e, 'pointer')}
+      onmouseleave={(e) => pointer(e, '')}
+    />
     <LineLayer paint={{ 'line-color': colorBySeverity, 'line-width': 2 }} />
+    <LineLayer filter={isSelected} paint={{ 'line-color': '#ffffff', 'line-width': 4 }} />
   </GeoJSONSource>
   <GeoJSONSource data={quakes}>
     <CircleLayer
@@ -90,6 +114,18 @@
         'circle-opacity': 0.6,
         'circle-stroke-color': '#ffffff',
         'circle-stroke-width': 1
+      }}
+      onclick={select}
+      onmouseenter={(e) => pointer(e, 'pointer')}
+      onmouseleave={(e) => pointer(e, '')}
+    />
+    <CircleLayer
+      filter={isSelected}
+      paint={{
+        'circle-radius': ['+', radiusByMagnitude, 5] as unknown as number,
+        'circle-color': 'rgba(0,0,0,0)',
+        'circle-stroke-color': '#ffffff',
+        'circle-stroke-width': 3
       }}
     />
   </GeoJSONSource>
