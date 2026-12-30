@@ -48,6 +48,14 @@ export function geonetSeverity(cap: ParsedCap): Severity {
   return 1;
 }
 
+/**
+ * GeoNet headlines read "Quake 15 km east of Seddon , intensity strong, approx. M4.7, ...".
+ * Intensity is shown as severity, so drop it from the title and fix the stray space.
+ */
+function cleanHeadline(headline: string): string {
+  return headline.replace(/,\s*intensity\s+\w+(?=,)/i, '').replace(/\s+,/g, ',');
+}
+
 interface QuakeAlert {
   alert: Alert;
   /** Quake origin time, epoch ms. */
@@ -73,7 +81,7 @@ function toQuakeAlert(cap: ParsedCap): QuakeAlert {
       id: p.PublicID,
       source: 'geonet',
       hazard: 'quake',
-      title: cap.headline,
+      title: cleanHeadline(cap.headline),
       description: cap.description,
       instruction: cap.instruction,
       severity: geonetSeverity(cap),

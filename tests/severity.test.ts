@@ -12,12 +12,12 @@ describe('severityLabel', () => {
   });
 
   it.each([
-    [1, 'Weak or light intensity'],
-    [2, 'Moderate intensity'],
-    [3, 'Strong intensity'],
-    [4, 'Severe intensity']
+    [1, 'Weak or light'],
+    [2, 'Moderate'],
+    [3, 'Strong'],
+    [4, 'Severe']
   ] as const)(
-    'labels quake severity %i by GeoNet intensity, never as a warning: "%s"',
+    'labels quake severity %i by the GeoNet intensity word, never as a warning: "%s"',
     (severity, label) => {
       expect(severityLabel({ hazard: 'quake', severity })).toBe(label);
     }
