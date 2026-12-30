@@ -57,10 +57,9 @@ describe('fetchGeoNetAlerts', () => {
       quake: { magnitude: 4.7, depthKm: 12, epicentre: { lat: -41.67, lng: 174.25 } }
     });
     // GeoNet's headline is "Quake 15 km east of Seddon , intensity strong, approx. M4.7, depth 12 km ...";
-    // intensity is shown separately (as severity), so it is dropped from the title.
-    expect(alerts[0].title).toBe(
-      'Quake 15 km east of Seddon, approx. M4.7, depth 12 km Sat May 30 2026 10:56 AM (NZST).'
-    );
+    // magnitude, depth, time and intensity all appear elsewhere (list meta, detail panel),
+    // so the title keeps only the location line.
+    expect(alerts[0].title).toBe('Quake 15 km east of Seddon');
     expect(alerts[0].areas[0].geometry.type).toBe('Polygon');
   });
 

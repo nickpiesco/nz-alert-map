@@ -49,11 +49,12 @@ export function geonetSeverity(cap: ParsedCap): Severity {
 }
 
 /**
- * GeoNet headlines read "Quake 15 km east of Seddon , intensity strong, approx. M4.7, ...".
- * Intensity is shown as severity, so drop it from the title and fix the stray space.
+ * GeoNet headlines read "Quake 15 km east of Seddon , intensity strong, approx. M4.7, depth
+ * 12 km Sat May 30 2026 10:56 AM (NZST).". Intensity, magnitude, depth and time are shown
+ * elsewhere, so the title keeps only the location line.
  */
 function cleanHeadline(headline: string): string {
-  return headline.replace(/,\s*intensity\s+\w+(?=,)/i, '').replace(/\s+,/g, ',');
+  return headline.replace(/\s*,\s*(intensity|approx\.).*$/is, '').trim();
 }
 
 interface QuakeAlert {
