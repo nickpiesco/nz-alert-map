@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SEVERITY_COLOR, SEVERITY_LABEL } from '$lib/severity';
+  import { SEVERITY_COLOR, severityLabel } from '$lib/severity';
   import { formatNzTime } from '$lib/time';
   import type { Alert } from '$lib/types';
 
@@ -23,7 +23,7 @@
         >
           <span class="title">{alert.title}</span>
           <span class="meta">
-            {SEVERITY_LABEL[alert.severity]}
+            {severityLabel(alert)}
             {#if alert.quake}· M{alert.quake.magnitude}{/if}
             · {alert.expires ? `until ${formatNzTime(alert.expires)}` : formatNzTime(alert.updated)}
           </span>

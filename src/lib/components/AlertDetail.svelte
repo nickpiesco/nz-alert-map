@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SEVERITY_COLOR, SEVERITY_LABEL } from '$lib/severity';
+  import { SEVERITY_COLOR, severityLabel } from '$lib/severity';
   import { formatNzTime } from '$lib/time';
   import type { Alert } from '$lib/types';
 
@@ -9,7 +9,7 @@
 <article style:--color={SEVERITY_COLOR[alert.severity]}>
   <button class="back" onclick={onback}>← All alerts</button>
   <h2>{alert.title}</h2>
-  <p class="badge">{SEVERITY_LABEL[alert.severity]}</p>
+  <p class="badge">{severityLabel(alert)}</p>
 
   {#if alert.quake}
     <p>Magnitude {alert.quake.magnitude} · depth {alert.quake.depthKm} km</p>
