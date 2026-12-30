@@ -9,7 +9,9 @@
 <article style:--color={SEVERITY_COLOR[alert.severity]}>
   <button class="back" onclick={onback}>← All alerts</button>
   <h2>{alert.title}</h2>
-  <p class="badge">{severityLabel(alert)}</p>
+  {#if severityLabel(alert)}
+    <p class="badge">{severityLabel(alert)}</p>
+  {/if}
 
   {#if alert.quake}
     <p>Magnitude {alert.quake.magnitude} · depth {alert.quake.depthKm} km</p>

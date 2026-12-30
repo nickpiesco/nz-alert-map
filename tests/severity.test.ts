@@ -2,14 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { severityLabel } from '$lib/severity';
 
 describe('severityLabel', () => {
-  it.each([
-    [1, 'Advisory'],
-    [2, 'Watch'],
-    [3, 'Warning'],
-    [4, 'Severe Warning']
-  ] as const)('labels weather severity %i as "%s"', (severity, label) => {
-    expect(severityLabel({ hazard: 'weather', severity })).toBe(label);
-  });
+  it.each([1, 2, 3, 4] as const)(
+    'has no label for weather severity %i, because the headline already says it',
+    (severity) => {
+      expect(severityLabel({ hazard: 'weather', severity })).toBeUndefined();
+    }
+  );
 
   it.each([
     [1, 'Weak or light'],

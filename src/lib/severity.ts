@@ -8,13 +8,6 @@ export const SEVERITY_COLOR: Record<Severity, string> = {
   4: '#d7191c'
 };
 
-const WEATHER_LABEL: Record<Severity, string> = {
-  1: 'Advisory',
-  2: 'Watch',
-  3: 'Warning',
-  4: 'Severe Warning'
-};
-
 /** Quakes are rated by GeoNet's intensity words, not as watches or warnings. */
 const QUAKE_LABEL: Record<Severity, string> = {
   1: 'Weak or light',
@@ -23,6 +16,10 @@ const QUAKE_LABEL: Record<Severity, string> = {
   4: 'Severe'
 };
 
-export function severityLabel(alert: Pick<Alert, 'hazard' | 'severity'>): string {
-  return (alert.hazard === 'quake' ? QUAKE_LABEL : WEATHER_LABEL)[alert.severity];
+/**
+ * Quakes need a label because their title no longer says how strong they were. Weather
+ * alerts have none: the MetService headline already says "Watch" or "Warning - Orange".
+ */
+export function severityLabel(alert: Pick<Alert, 'hazard' | 'severity'>): string | undefined {
+  return alert.hazard === 'quake' ? QUAKE_LABEL[alert.severity] : undefined;
 }
