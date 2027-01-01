@@ -1,6 +1,7 @@
 import { fetchGeoNetAlerts } from '$lib/server/adapters/geonet';
 import { fetchMetServiceAlerts } from '$lib/server/adapters/metservice';
 import { createSourceCache, type SourceResult } from '$lib/server/cache';
+import { tagRegions } from '$lib/server/regions';
 import type { Alert, AlertsResponse, SourceStatus } from '$lib/types';
 
 const TTL_MS = 90_000;
@@ -13,6 +14,10 @@ function statusOf(result: SourceResult<Alert[]>): SourceStatus {
   return { status: 'unavailable', error: result.error };
 }
 
+/** Tagging runs inside the cache loader, so it is only paid for on a refetch. */
+const withRegions = (alerts: Alert[]): Alert[] =>
+  alerts.map((alert) => ({ ...alert, regions: tagRegions(alert.areas) }));
+
 const alertsOf = (result: SourceResult<Alert[]>) =>
   result.status === 'unavailable' ? [] : result.data;
 
@@ -24,8 +29,10 @@ export function createAlertsService({ now = Date.now }: { now?: () => number } =
   return {
     async load(fetchFn: typeof fetch): Promise<{ status: number; body: AlertsResponse }> {
       const [m, g] = await Promise.all([
-        metservice.get(() => fetchMetServiceAlerts(fetchFn)),
-        geonet.get(() => fetchGeoNetAlerts(fetchFn, { now: new Date(now()) }))
+        metservice.get(async () => withRegions(await fetchMetServiceAlerts(fetchFn))),
+        geonet.get(async () =>
+          withRegions(await fetchGeoNetAlerts(fetchFn, { now: new Date(now()) }))
+        )
       ]);
       for (const [name, r] of [
         ['MetService', m],

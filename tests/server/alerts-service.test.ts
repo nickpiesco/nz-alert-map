@@ -46,6 +46,17 @@ describe('alerts service', () => {
     });
   });
 
+  it('tags each alert with the regions named in its area', async () => {
+    const { body } = await service().load(respondFrom({ ...routes, ...geonetRoutes }));
+    const regionsOf = (title: string) => body.alerts.find((a) => a.title.includes(title))?.regions;
+
+    // Areas as worded by the sources: "Wellington and Wairarapa including the Tararua District",
+    // "Gisborne, Hawkes Bay", and a quake "15 km east of Seddon, 30 km south-east of Blenheim".
+    expect(regionsOf('Wind')).toEqual(expect.arrayContaining(['Wellington', 'Manawatū-Whanganui']));
+    expect(regionsOf('Thunderstorm')).toEqual(expect.arrayContaining(['Gisborne', "Hawke's Bay"]));
+    expect(body.alerts.find((a) => a.hazard === 'quake')?.regions).toContain('Marlborough');
+  });
+
   it('still returns one source when the other fails, marking it unavailable', async () => {
     const { status, body } = await service().load(respondFrom(routes)); // GeoNet routes 404
 
