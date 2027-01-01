@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { REGION_NAMES, tagRegions } from '$lib/server/regions';
 import type { AlertArea } from '$lib/types';
@@ -60,5 +61,24 @@ describe('tagRegions', () => {
   it('combines the regions of an alert with several areas, each region once', () => {
     const areas = [box(174.78, -41.29), box(175.3, -41.0), box(172.64, -43.53)];
     expect(tagRegions(areas).sort()).toEqual(['Canterbury', 'Wellington']);
+  });
+
+  // Real MetService areas from 2027-01-01. Buller is 99.75% West Coast, with a 0.25% sliver over
+  // the Tasman boundary from the two datasets not lining up. The Tararua Range is a real 32% / 68%
+  // split between Manawatū-Whanganui and Wellington.
+  const liveAreas: AlertArea[] = JSON.parse(
+    readFileSync('tests/fixtures/metserviceLiveAreas20270101.json', 'utf8')
+  );
+  const liveArea = (name: string) => liveAreas.filter((a) => a.description.startsWith(name));
+
+  it('ignores a region that only overlaps the area by a boundary sliver', () => {
+    expect(tagRegions(liveArea('Buller'))).toEqual(['West Coast']);
+  });
+
+  it('keeps regions that genuinely share the area', () => {
+    expect(tagRegions(liveArea('The Tararua Range')).sort()).toEqual([
+      'Manawatū-Whanganui',
+      'Wellington'
+    ]);
   });
 });
