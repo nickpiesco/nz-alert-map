@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RegionSelector from '$lib/components/RegionSelector.svelte';
   import { DEFAULT_FILTERS, isDefaultFilters, type FilterState } from '$lib/filters';
 
   let { filters = $bindable() }: { filters: FilterState } = $props();
@@ -19,6 +20,8 @@
       {/each}
     </select>
   </label>
+
+  <RegionSelector bind:region={filters.region} />
 
   {#if !isDefaultFilters(filters)}
     <button type="button" onclick={() => (filters = structuredClone(DEFAULT_FILTERS))}>
