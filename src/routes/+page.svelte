@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import AlertDetail from '$lib/components/AlertDetail.svelte';
+  import AlertFilters from '$lib/components/AlertFilters.svelte';
   import AlertList from '$lib/components/AlertList.svelte';
   import Map from '$lib/components/Map.svelte';
   import { sortAlerts } from '$lib/alerts';
+  import { DEFAULT_FILTERS, filterAlerts, type FilterState } from '$lib/filters';
   import { startPolling } from '$lib/polling';
   import { sourceBanners } from '$lib/sources';
   import type { Alert, AlertsResponse } from '$lib/types';
@@ -14,8 +16,13 @@
   let sources = $state<AlertsResponse['sources']>();
   let selectedId = $state<string | undefined>();
 
-  const sorted = $derived(sortAlerts(alerts));
-  const selected = $derived(alerts.find((a) => a.id === selectedId));
+  let filters = $state<FilterState>(structuredClone(DEFAULT_FILTERS));
+
+  // The list, the map and the detail panel all read from `visible`, so a filter
+  // applies to all three, and hiding the open alert returns the panel to the list.
+  const visible = $derived(filterAlerts(alerts, filters));
+  const sorted = $derived(sortAlerts(visible));
+  const selected = $derived(visible.find((a) => a.id === selectedId));
 
   const banners = $derived(sources ? sourceBanners(sources) : []);
 
@@ -35,7 +42,7 @@
     <Map
       center={{ lat: -41, lng: 174 }}
       zoom={4.5}
-      {alerts}
+      alerts={visible}
       {selectedId}
       onselect={(id) => (selectedId = id)}
     />
@@ -47,7 +54,13 @@
     {#if selected}
       <AlertDetail alert={selected} onback={() => (selectedId = undefined)} />
     {:else}
-      <AlertList alerts={sorted} {selectedId} onselect={(id) => (selectedId = id)} />
+      <AlertFilters bind:filters />
+      <AlertList
+        alerts={sorted}
+        {selectedId}
+        onselect={(id) => (selectedId = id)}
+        emptyText={alerts.length > 0 ? 'No alerts match these filters.' : undefined}
+      />
     {/if}
   </aside>
 </main>
