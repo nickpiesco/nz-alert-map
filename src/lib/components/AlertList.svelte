@@ -6,8 +6,14 @@
   let {
     alerts,
     selectedId,
-    onselect
-  }: { alerts: Alert[]; selectedId?: string; onselect: (id: string) => void } = $props();
+    onselect,
+    emptyText = 'No current alerts.'
+  }: {
+    alerts: Alert[];
+    selectedId?: string;
+    onselect: (id: string) => void;
+    emptyText?: string;
+  } = $props();
 
   function meta(alert: Alert): string {
     return [
@@ -21,7 +27,7 @@
 </script>
 
 {#if alerts.length === 0}
-  <p class="empty">No current alerts.</p>
+  <p class="empty">{emptyText}</p>
 {:else}
   <ul>
     {#each alerts as alert (alert.id)}
