@@ -49,4 +49,16 @@ describe('tagRegions', () => {
     expect(tagRegions([box(174.78, -41.29)])).toEqual(['Wellington']); // Wellington city
     expect(tagRegions([box(172.64, -43.53)])).toEqual(['Canterbury']); // Christchurch
   });
+
+  it('tags every region an area crosses, and nothing for open ocean', () => {
+    // Cook Strait, between Wellington and Marlborough.
+    expect(tagRegions([box(174.3, -41.3, 0.4)]).sort()).toEqual(['Marlborough', 'Wellington']);
+    // The Pacific, well away from any region.
+    expect(tagRegions([box(-170, -30)])).toEqual([]);
+  });
+
+  it('combines the regions of an alert with several areas, each region once', () => {
+    const areas = [box(174.78, -41.29), box(175.3, -41.0), box(172.64, -43.53)];
+    expect(tagRegions(areas).sort()).toEqual(['Canterbury', 'Wellington']);
+  });
 });
