@@ -1,6 +1,7 @@
 <script lang="ts">
   import 'svelte-maplibre-gl/vite'; // Required only for GL JS v6+
   import { CircleLayer, FillLayer, GeoJSONSource, LineLayer, MapLibre } from 'svelte-maplibre-gl';
+  import type { Map as MapLibreMap } from 'maplibre-gl';
   import type { FeatureCollection } from 'geojson';
   import type { Alert } from '$lib/types';
   import { SEVERITY_COLOR } from '$lib/severity';
@@ -10,14 +11,32 @@
     zoom,
     alerts = [],
     selectedId,
+    bounds,
     onselect
   }: {
     center: { lat: number; lng: number };
     zoom: number;
     alerts?: Alert[];
     selectedId?: string;
+    /** [west, south, east, north] to fit the view to; when unset the view returns to `center` and `zoom`. */
+    bounds?: [number, number, number, number];
     onselect?: (id: string) => void;
   } = $props();
+
+  let map = $state<MapLibreMap>();
+
+  // Skips the first run so the initial view comes from `center` and `zoom`.
+  let first = true;
+  $effect(() => {
+    const target = bounds;
+    if (!map) return;
+    if (first) {
+      first = false;
+      if (!target) return;
+    }
+    if (target) map.fitBounds(target, { padding: 40, duration: 800 });
+    else map.flyTo({ center: [center.lng, center.lat], zoom, duration: 800 });
+  });
 
   type ClickEvent = { features?: { properties: Record<string, unknown> }[] };
   const select = (e: ClickEvent) => {
@@ -91,6 +110,7 @@
 </script>
 
 <MapLibre
+  bind:map
   {center}
   inlineStyle="height: 100%"
   style="https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"

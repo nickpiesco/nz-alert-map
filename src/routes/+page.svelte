@@ -6,6 +6,7 @@
   import Map from '$lib/components/Map.svelte';
   import { sortAlerts } from '$lib/alerts';
   import { DEFAULT_FILTERS, filterAlerts, type FilterState } from '$lib/filters';
+  import { REGIONS } from '$lib/regions';
   import { startPolling } from '$lib/polling';
   import { sourceBanners } from '$lib/sources';
   import type { Alert, AlertsResponse } from '$lib/types';
@@ -21,6 +22,7 @@
   // The list, the map and the detail panel all read from `visible`, so a filter
   // applies to all three, and hiding the open alert returns the panel to the list.
   const visible = $derived(filterAlerts(alerts, filters));
+  const regionBounds = $derived(REGIONS.find((r) => r.name === filters.region)?.bounds);
   const sorted = $derived(sortAlerts(visible));
   const selected = $derived(visible.find((a) => a.id === selectedId));
 
@@ -43,6 +45,7 @@
       center={{ lat: -41, lng: 174 }}
       zoom={4.5}
       alerts={visible}
+      bounds={regionBounds}
       {selectedId}
       onselect={(id) => (selectedId = id)}
     />
