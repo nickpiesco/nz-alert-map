@@ -14,6 +14,8 @@ const weather = (id: string, severity: Severity = 2): Alert => ({
   regions: []
 });
 
+const inRegions = (alert: Alert, ...regions: string[]): Alert => ({ ...alert, regions });
+
 const quake = (id: string, magnitude: number, severity: Severity = 2): Alert => ({
   ...weather(id, severity),
   source: 'geonet',
@@ -35,9 +37,39 @@ describe('filterAlerts', () => {
   });
 });
 
+describe('filterAlerts by region', () => {
+  const alerts = [
+    inRegions(weather('wgtn'), 'Wellington'),
+    inRegions(weather('strait'), 'Wellington', 'Marlborough'),
+    inRegions(quake('m5', 5), 'Canterbury'),
+    weather('offshore')
+  ];
+
+  it('keeps alerts that touch the chosen region, including multi-region ones', () => {
+    const only = (region: string) => ids(filterAlerts(alerts, { ...DEFAULT_FILTERS, region }));
+    expect(only('Wellington')).toEqual(['wgtn', 'strait']);
+    expect(only('Marlborough')).toEqual(['strait']);
+  });
+
+  it('shows everything, including alerts with no region, for all regions', () => {
+    expect(ids(filterAlerts(alerts, DEFAULT_FILTERS))).toEqual([
+      'wgtn',
+      'strait',
+      'm5',
+      'offshore'
+    ]);
+  });
+
+  it('combines with the hazard filter', () => {
+    const f = { hazard: 'quake' as const, region: 'Wellington' };
+    expect(ids(filterAlerts(alerts, f))).toEqual([]);
+  });
+});
+
 describe('isDefaultFilters', () => {
   it('is true for a copy of the defaults and false once any filter changes', () => {
     expect(isDefaultFilters(structuredClone(DEFAULT_FILTERS))).toBe(true);
     expect(isDefaultFilters({ ...DEFAULT_FILTERS, hazard: 'quake' })).toBe(false);
+    expect(isDefaultFilters({ ...DEFAULT_FILTERS, region: 'Otago' })).toBe(false);
   });
 });
