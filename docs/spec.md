@@ -6,7 +6,7 @@ A public, read-only hazard dashboard for New Zealand, in the spirit of natural-h
 
 **Goals**
 
-- One map plus a list of current alerts, filterable by hazard type, severity and region.
+- One map plus a list of current alerts, filterable by hazard type and region (see Amendments).
 - Data comes from MetService and GeoNet CAP feeds, normalized into one model.
 - Degrades gracefully when an upstream source fails.
 
@@ -36,7 +36,7 @@ Fixtures live in `tests/fixtures/` (`metserviceSample.xml`, `metserviceCapSample
 ### GeoNet quake handling
 
 - Many CAP messages exist per quake (same `2026p...` prefix, different suffix). Dedupe by quake ID and keep the latest message.
-- Show quakes from the last 48h. Default magnitude filter is M4+.
+- Show quakes from the last 48h. There is no magnitude filter (see Amendments).
 
 ## Normalized model
 
@@ -80,7 +80,7 @@ Circles from CAP are converted to GeoJSON polygons so the map and region interse
 
 - Dark Carto basemap. Warnings as severity-colored polygons. Quakes as circles scaled by magnitude.
 - Clicking a feature opens a detail panel (headline, description, instruction, expiry). List and map stay in sync.
-- Filters: hazard type, severity, region, quake magnitude.
+- Filters: hazard type and region (see Amendments).
 - Times displayed in `Pacific/Auckland`.
 - Responsive. Details appear in a bottom sheet on mobile.
 - Footer carries CC BY attribution for MetService (CC BY 4.0) and GeoNet (CC BY 3.0 NZ).
@@ -105,7 +105,17 @@ Each ticket lists what blocks it.
 4. **`/api/alerts` endpoint.** Aggregate adapters, TTL cache, per-source stale fallback and status metadata. _Blocked by: 2, 3._
 5. **Map layers.** Fetch from the endpoint, render polygons and quake circles by severity. _Blocked by: 4._
 6. **Detail panel and list.** List synced with the map, click-through details, NZ time display. _Blocked by: 5._
-7. **Regions and filters.** Region dataset, server-side tagging, `RegionSelector`, hazard, severity and magnitude filters. _Blocked by: 4 (tagging), 6 (UI)._
+7. **Regions and filters.** Region dataset, server-side tagging, `RegionSelector`, hazard filter. _Blocked by: 4 (tagging), 6 (UI)._
 8. **Resilience UI.** Stale and unavailable banners, client polling. _Blocked by: 4, 6._
 9. **Responsive layout and attribution.** Mobile bottom sheet, footer attribution. _Blocked by: 6._
 10. **Deploy.** Dockerfile, `adapter-node`, `fly.toml` (`syd`, always on). _Blocked by: 4._
+
+## Amendments
+
+### 2027-01-01: filters reduced to hazard type (and region)
+
+Decided while building ticket 5 (issue #5), after the first draft of this spec. The severity and quake magnitude filters and the M4+ magnitude default are dropped, and the text above has been edited to match.
+
+- **Why:** with two hazards and a short feed there was too little to filter. GeoNet's CAP feed only carries quakes of moderate intensity or higher, so a magnitude cut adds little. The hazard control follows the single-select pattern of natural-hazards.ch ("All hazards" plus one hazard), which will scale when volcano and tsunami arrive. Severity is already visible in the list order and map colours.
+- **Consequence:** every quake in the feed is shown, not only M4+.
+- **Reversible:** this was explicitly a try-it-and-see decision. Restoring a filter means adding it back to `FilterState` in `src/lib/filters.ts` and the controls in `AlertFilters.svelte`. The removed implementations are in the git history of those two files.
